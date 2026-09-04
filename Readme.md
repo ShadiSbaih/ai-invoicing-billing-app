@@ -23,6 +23,7 @@ A modern, full-stack, enterprise-ready invoicing and billing management web appl
 ## Technology Stack
 
 ### Backend
+
 - **Runtime**: Node.js (>= 20)
 - **Framework**: Express 5
 - **Database**: PostgreSQL (Neon Serverless Postgres)
@@ -31,6 +32,7 @@ A modern, full-stack, enterprise-ready invoicing and billing management web appl
 - **Validation & Security**: `zod`, `bcrypt`, `cors`, `express-rate-limit`, `multer`
 
 ### Frontend
+
 - **Framework**: React 19 with Vite
 - **Styling**: Vanilla CSS Design System with CSS variables and responsive utilities
 - **State Management**: React Context API (`AuthContext`, `UIContext`, `ThemeContext`)
@@ -74,14 +76,101 @@ ai-invoicing-billing-app/
 
 ---
 
+## Git Flow Branching & Release Architecture
+
+This project strictly adheres to the **Git Flow** branching and release standard. All features are developed in isolated topic branches, integrated into `develop` via `--no-ff` merge commits, and released to `main` with semantic version tags.
+
+### Branch Topology Diagram
+
+![Git Flow Branching & Release Diagram](./docs/git-flow-diagram.png)
+
+<details>
+<summary>Click to view interactive Mermaid Git Graph</summary>
+
+```mermaid
+gitGraph
+   commit id: "Initial commit (Repo scaffolding)"
+   branch develop
+   checkout develop
+   commit id: "chore: configure build tooling & root environment"
+   
+   branch chore/database-setup
+   checkout chore/database-setup
+   commit id: "feat(db): establish PostgreSQL connection pool & health checks"
+   commit id: "feat(db): create relational schema DDL migrations"
+   commit id: "feat(db): implement comprehensive database seed script"
+   checkout develop
+   merge chore/database-setup id: "Merge branch 'chore/database-setup' into develop"
+   
+   branch feat/backend-core
+   checkout feat/backend-core
+   commit id: "feat(core): implement centralized API error handling & async wrapper"
+   commit id: "feat(core): add request rate limiting & security headers"
+   commit id: "feat(core): configure multer middleware for receipt uploads"
+   checkout develop
+   merge feat/backend-core id: "Merge branch 'feat/backend-core' into develop"
+
+   branch feat/auth-service
+   checkout feat/auth-service
+   commit id: "feat(auth): implement JWT token generation and cookie handling"
+   commit id: "feat(auth): add user model with bcrypt password hashing"
+   commit id: "feat(auth): implement registration, login, and session verification"
+   checkout develop
+   merge feat/auth-service id: "Merge branch 'feat/auth-service' into develop"
+
+   branch feat/invoicing-engine
+   checkout feat/invoicing-engine
+   commit id: "feat(invoice): implement invoice calculation utilities and numbering"
+   commit id: "feat(invoice): create invoice and line-item CRUD endpoints"
+   commit id: "feat(client): implement client management routes and database queries"
+   checkout develop
+   merge feat/invoicing-engine id: "Merge branch 'feat/invoicing-engine' into develop"
+
+   branch feat/gemini-ai
+   checkout feat/gemini-ai
+   commit id: "feat(ai): integrate Google Gemini SDK client"
+   commit id: "feat(ai): add prompt pipelines for invoice extraction & reminder drafting"
+   commit id: "feat(ai): implement financial insights and anomaly detection"
+   checkout develop
+   merge feat/gemini-ai id: "Merge branch 'feat/gemini-ai' into develop"
+
+   branch feat/frontend-foundation
+   checkout feat/frontend-foundation
+   commit id: "feat(ui): initialize Vite React client & Tailwind design tokens"
+   commit id: "feat(ui): create core primitives (Button, Input, Card, Badge, Modal)"
+   commit id: "feat(ui): implement AppShell, navigation sidebar, and topbar"
+   checkout develop
+   merge feat/frontend-foundation id: "Merge branch 'feat/frontend-foundation' into develop"
+
+   branch feat/frontend-features
+   checkout feat/frontend-features
+   commit id: "feat(frontend): implement auth context and login/register screens"
+   commit id: "feat(frontend): build interactive invoice creator and PDF preview"
+   commit id: "feat(frontend): create client management dashboard and modals"
+   commit id: "feat(frontend): add expenses, payments, and reporting views"
+   commit id: "feat(frontend): implement AI copilot widgets and command palette"
+   checkout develop
+   merge feat/frontend-features id: "Merge branch 'feat/frontend-features' into develop"
+
+   checkout main
+   merge develop id: "Merge branch 'develop' into main (Release v0.1.0)"
+   commit id: "tag: v0.1.0"
+```
+
+</details>
+
+---
+
 ## Quick Start Guide
 
 ### Prerequisites
+
 - Node.js >= 20.x
 - PostgreSQL database instance (or free Neon.tech serverless database)
 - Google Gemini API Key ([Google AI Studio](https://aistudio.google.com/apikey))
 
 ### 1. Backend Setup
+
 ```bash
 cd backend
 npm install
@@ -93,6 +182,7 @@ npm run dev
 ```
 
 ### 2. Frontend Setup
+
 ```bash
 cd ../frontend
 npm install
