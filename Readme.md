@@ -23,6 +23,7 @@ A modern, full-stack, enterprise-ready invoicing and billing management web appl
 ## Technology Stack
 
 ### Backend
+
 - **Runtime**: Node.js (>= 20)
 - **Framework**: Express 5
 - **Database**: PostgreSQL (Neon Serverless Postgres)
@@ -31,6 +32,7 @@ A modern, full-stack, enterprise-ready invoicing and billing management web appl
 - **Validation & Security**: `zod`, `bcrypt`, `cors`, `express-rate-limit`, `multer`
 
 ### Frontend
+
 - **Framework**: React 19 with Vite
 - **Styling**: Vanilla CSS Design System with CSS variables and responsive utilities
 - **State Management**: React Context API (`AuthContext`, `UIContext`, `ThemeContext`)
@@ -74,14 +76,27 @@ ai-invoicing-billing-app/
 
 ---
 
+## Git Flow Branching & Release Architecture
+
+This project strictly adheres to the **Git Flow** branching and release standard. All features are developed in isolated topic branches, integrated into `develop` via `--no-ff` merge commits, and released to `main` with semantic version tags.
+
+### Branch Topology Diagram
+
+![Git Flow Branching & Release Diagram](./docs/git-flow-diagram.png)
+
+
+---
+
 ## Quick Start Guide
 
 ### Prerequisites
+
 - Node.js >= 20.x
 - PostgreSQL database instance (or free Neon.tech serverless database)
 - Google Gemini API Key ([Google AI Studio](https://aistudio.google.com/apikey))
 
 ### 1. Backend Setup
+
 ```bash
 cd backend
 npm install
@@ -93,6 +108,7 @@ npm run dev
 ```
 
 ### 2. Frontend Setup
+
 ```bash
 cd ../frontend
 npm install
