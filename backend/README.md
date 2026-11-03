@@ -1,55 +1,36 @@
-# AI Invoicing & Billing Manager - Backend API
+﻿# Backend API
 
-The RESTful backend service for the AI Invoicing & Billing Manager, built with **Express 5**, **PostgreSQL (Neon)**, and **Google Gemini AI**.
+NestJS 12 modular monolith using TypeScript, Prisma 7, PostgreSQL, and the Express adapter. The frontend remains a separate Vite deployable. The legacy Express API source and lockfile are retained in `../backend-legacy/` for rollback during cutover.
 
----
+## Local setup
 
-## API Documentation
+From the repository root, run `npm ci`, copy `.env.example` to `.env`, set `DATABASE_URL` and a long random `JWT_SECRET`, then run `npm run dev:api`. The API listens on port 8001 by default and uses the `/api` prefix. `CLIENT_ORIGIN` is a comma-separated exact origin allowlist. Set `GEMINI_API_KEY` to enable AI features.
 
-### Authentication (`/api/auth`)
-- `POST /api/auth/register` - Create new user account & establish session cookie
-- `POST /api/auth/login` - Authenticate user credentials & issue JWT
-- `POST /api/auth/logout` - Clear session authentication cookie
-- `GET /api/auth/me` - Retrieve current authenticated user profile
+Use `npm run prisma:migrate:deploy` only against a new empty database or as an explicit release step. For a database created by the previous Express service, verify the schema against `prisma/schema.prisma` and run `npm run prisma:baseline --workspace=backend` once to record `0_init` as applied. Baseline resolution does not execute SQL or recreate tables. Back up the database before cutover. Do not use `prisma db push` on shared or production databases.
 
-### Clients (`/api/clients`)
-- `GET /api/clients` - List clients with search, sorting, and balance calculations
-- `POST /api/clients` - Create new client record
-- `GET /api/clients/:id` - Retrieve single client details with associated invoices
-- `PUT /api/clients/:id` - Update client information
-- `DELETE /api/clients/:id` - Soft-delete client
+`npm run seed` creates demo records idempotently, never deletes application data, and refuses production.
 
-### Invoices (`/api/invoices`)
-- `GET /api/invoices` - List invoices with status filtering (`paid`, `pending`, `overdue`, `draft`)
-- `POST /api/invoices` - Create invoice with dynamic line items and auto-calculated totals
-- `GET /api/invoices/:id` - Retrieve single invoice and line items
-- `PUT /api/invoices/:id` - Update draft or pending invoice
-- `DELETE /api/invoices/:id` - Remove invoice record
-- `POST /api/invoices/:id/send` - Mark invoice as sent and generate shareable link
+## API documentation
 
-### AI Features (`/api/ai`)
-- `POST /api/ai/extract-receipt` - Extract merchant, date, amounts, and line items from uploaded receipt
-- `POST /api/ai/generate-reminder` - Generate polite, firm, or urgent email reminders for overdue invoices
-- `POST /api/ai/insights` - Generate cashflow advisory, anomaly alerts, and revenue forecasts
+- Swagger UI: `/api/docs`
+- OpenAPI JSON: `/api/openapi.json`
+- Global route prefix: `/api`
+- Errors retain `{ "error": { "message": "..." } }`.
 
-### Payments & Expenses (`/api/payments`, `/api/expenses`)
-- `POST /api/payments` - Record invoice payments (partial or full)
-- `GET /api/payments` - List transaction history
-- `GET /api/expenses` - Retrieve categorized expenses and burn rate
-- `POST /api/expenses` - Log expense with receipt attachment
+Modules: auth, clients, invoices, items, payments, expenses, dashboard, reports, settings, AI, and health. Cookie authentication uses the configured `COOKIE_NAME` (`aibm_token` by default), HttpOnly JWT cookies, and credentials-enabled CORS restricted to `CLIENT_ORIGIN`. Receipt uploads are limited to 10 MiB and PDF/image MIME types. Authentication and AI endpoints have route-specific throttles.
 
-### Reports & Dashboard (`/api/dashboard`, `/api/reports`)
-- `GET /api/dashboard` - Executive metrics (revenue, overdue count, receivables)
-- `GET /api/reports` - Comprehensive financial report data for analytics
+## Useful commands
 
----
-
-## Database Migration & Seeding
-
-```bash
-# Run schema migrations
-npm run migrate
-
-# Populate realistic demo data
-npm run seed
+```sh
+npm run start:dev --workspace=backend
+npm run build --workspace=backend
+npm run typecheck --workspace=backend
+npm test --workspace=backend
+npm run test:integration --workspace=backend
+npm run prisma:validate --workspace=backend
+npm run prisma:generate --workspace=backend
+npm run prisma:migrate:deploy --workspace=backend
+npm run openapi:generate --workspace=backend
 ```
+
+Prisma migrations are applied as a release operation, before the service starts. Pull request CI creates only a disposable integration schema with `prisma db push`; it does not run migration deployment.
