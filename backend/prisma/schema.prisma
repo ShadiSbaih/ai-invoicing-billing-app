@@ -1,0 +1,155 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model User {
+  id             String           @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  email          String           @unique @db.Text
+  passwordHash   String           @map("password_hash") @db.Text
+  name           String           @db.Text
+  createdAt      DateTime         @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt      DateTime         @default(now()) @map("updated_at") @db.Timestamptz(6)
+  companySetting CompanySettings?
+  clients        Client[]
+  invoices       Invoice[]
+  catalogItems   CatalogItem[]
+  expenses       Expense[]
+  payments       Payment[]
+
+  @@map("users")
+}
+
+model CompanySettings {
+  userId       String   @id @map("user_id") @db.Uuid
+  companyName  String   @default("") @map("company_name") @db.Text
+  logoUrl      String   @default("") @map("logo_url") @db.Text
+  address      String   @default("") @db.Text
+  email        String   @default("") @db.Text
+  phone        String   @default("") @db.Text
+  currency     String   @default("USD") @db.Text
+  taxRate      Decimal  @default(0) @map("tax_rate") @db.Decimal(6, 3)
+  invoicePrefix String  @default("INV-") @map("invoice_prefix") @db.Text
+  nextSeq      Int      @default(1) @map("next_seq")
+  accentColor  String   @default("") @map("accent_color") @db.Text
+  createdAt    DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt    DateTime @default(now()) @map("updated_at") @db.Timestamptz(6)
+  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("company_settings")
+}
+
+model Client {
+  id        String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  userId    String   @map("user_id") @db.Uuid
+  name      String   @db.Text
+  email     String   @default("") @db.Text
+  company   String   @default("") @db.Text
+  phone     String   @default("") @db.Text
+  address   String   @default("") @db.Text
+  notes     String   @default("") @db.Text
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt DateTime @default(now()) @map("updated_at") @db.Timestamptz(6)
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  invoices  Invoice[]
+
+  @@index([userId], map: "idx_clients_user")
+  @@map("clients")
+}
+
+model Invoice {
+  id            String         @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  userId        String         @map("user_id") @db.Uuid
+  clientId      String?        @map("client_id") @db.Uuid
+  invoiceNumber String         @map("invoice_number") @db.Text
+  status        String         @default("draft") @db.Text
+  issueDate     DateTime       @default(dbgenerated("CURRENT_DATE")) @map("issue_date") @db.Date
+  dueDate       DateTime?      @map("due_date") @db.Date
+  currency      String         @default("USD") @db.Text
+  taxRate       Decimal        @default(0) @map("tax_rate") @db.Decimal(6, 3)
+  discount      Decimal        @default(0) @db.Decimal(12, 2)
+  subtotal      Decimal        @default(0) @db.Decimal(12, 2)
+  taxAmount     Decimal        @default(0) @map("tax_amount") @db.Decimal(12, 2)
+  total         Decimal        @default(0) @db.Decimal(12, 2)
+  notes         String         @default("") @db.Text
+  terms         String         @default("") @db.Text
+  paidAt        DateTime?      @map("paid_at") @db.Timestamptz(6)
+  createdAt     DateTime       @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt     DateTime       @default(now()) @map("updated_at") @db.Timestamptz(6)
+  user          User           @relation(fields: [userId], references: [id], onDelete: Cascade)
+  client        Client?        @relation(fields: [clientId], references: [id], onDelete: SetNull)
+  items         InvoiceItem[]
+  payments      Payment[]
+
+  @@unique([userId, invoiceNumber], map: "uq_invoice_number")
+  @@index([userId], map: "idx_invoices_user")
+  @@index([clientId], map: "idx_invoices_client")
+  @@map("invoices")
+}
+
+model InvoiceItem {
+  id          String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  invoiceId   String   @map("invoice_id") @db.Uuid
+  description String   @default("") @db.Text
+  quantity    Decimal  @default(1) @db.Decimal(12, 2)
+  rate        Decimal  @default(0) @db.Decimal(12, 2)
+  amount      Decimal  @default(0) @db.Decimal(12, 2)
+  position    Int      @default(0)
+  invoice     Invoice  @relation(fields: [invoiceId], references: [id], onDelete: Cascade)
+
+  @@index([invoiceId], map: "idx_items_invoice")
+  @@map("invoice_items")
+}
+
+model CatalogItem {
+  id          String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  userId      String   @map("user_id") @db.Uuid
+  name        String   @db.Text
+  description String   @default("") @db.Text
+  rate        Decimal  @default(0) @db.Decimal(12, 2)
+  unit        String   @default("") @db.Text
+  createdAt   DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt   DateTime @default(now()) @map("updated_at") @db.Timestamptz(6)
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId], map: "idx_catalog_user")
+  @@map("catalog_items")
+}
+
+model Expense {
+  id          String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  userId      String   @map("user_id") @db.Uuid
+  vendor      String   @default("") @db.Text
+  category    String   @default("General") @db.Text
+  expenseDate DateTime @default(dbgenerated("CURRENT_DATE")) @map("expense_date") @db.Date
+  amount      Decimal  @default(0) @db.Decimal(12, 2)
+  currency    String   @default("USD") @db.Text
+  notes       String   @default("") @db.Text
+  createdAt   DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt   DateTime @default(now()) @map("updated_at") @db.Timestamptz(6)
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId], map: "idx_expenses_user")
+  @@map("expenses")
+}
+
+model Payment {
+  id        String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  userId    String   @map("user_id") @db.Uuid
+  invoiceId String   @map("invoice_id") @db.Uuid
+  amount    Decimal  @default(0) @db.Decimal(12, 2)
+  method    String   @default("") @db.Text
+  paidOn    DateTime @default(dbgenerated("CURRENT_DATE")) @map("paid_on") @db.Date
+  notes     String   @default("") @db.Text
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  invoice   Invoice  @relation(fields: [invoiceId], references: [id], onDelete: Cascade)
+
+  @@index([userId], map: "idx_payments_user")
+  @@index([invoiceId], map: "idx_payments_invoice")
+  @@map("payments")
+}
