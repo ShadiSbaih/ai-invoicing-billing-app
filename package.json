@@ -1,0 +1,34 @@
+{
+    "name":  "ai-invoicing-billing-app",
+    "private":  true,
+    "version":  "1.0.0",
+    "workspaces":  [
+                       "frontend",
+                       "backend"
+                   ],
+    "scripts":  {
+                    "postinstall":  "npm run prisma:generate --workspace=backend",
+                    "dev":  "npm run dev --workspace=frontend",
+                    "dev:api":  "npm run start:dev --workspace=backend",
+                    "build":  "npm run build --workspace=backend \u0026\u0026 npm run build --workspace=frontend",
+                    "lint":  "npm run lint --workspaces --if-present",
+                    "typecheck":  "npm run typecheck --workspaces --if-present",
+                    "test":  "npm run test --workspaces --if-present",
+                    "prisma:generate":  "npm run prisma:generate --workspace=backend",
+                    "prisma:validate":  "npm run prisma:validate --workspace=backend",
+                    "prisma:db:push":  "npm run prisma:db:push --workspace=backend",
+                    "prisma:migrate:deploy":  "npm run prisma:migrate:deploy --workspace=backend",
+                    "seed":  "npm run seed --workspace=backend",
+                    "api:types":  "npm run openapi:generate --workspace=backend \u0026\u0026 npm run openapi:types --workspace=frontend",
+                    "api:types:check":  "npm run api:types \u0026\u0026 git diff --exit-code -- frontend/src/api/generated/openapi.ts",
+                    "test:integration":  "npm run test:integration --workspace=backend",
+                    "check":  "npm run prisma:generate \u0026\u0026 npm run prisma:validate \u0026\u0026 npm run api:types:check \u0026\u0026 npm run lint \u0026\u0026 npm run typecheck \u0026\u0026 npm test \u0026\u0026 npm run build",
+                    "test:e2e":  "npm run test:e2e --workspace=backend"
+                },
+    "devDependencies":  {
+                            "typescript":  "^6.0.0"
+                        },
+    "engines":  {
+                    "node":  "\u003e=20.19"
+                }
+}

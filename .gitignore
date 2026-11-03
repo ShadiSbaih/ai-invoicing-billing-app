@@ -57,3 +57,8 @@ Desktop.ini
 coverage/
 *.lcov
 .nyc_output
+
+# Generated API document and Prisma Client
+backend/.generated/
+backend/src/generated/prisma/
+*.tsbuildinfo
